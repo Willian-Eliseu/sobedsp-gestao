@@ -60,13 +60,17 @@ onMounted(() => {
 <template>
     <Layout>
         <main>
-            <section class="bg-default" style="min-height: calc(100dvh - (299px + 76px));">
+            <section class="bg-default" style="min-height: calc(100dvh - (67px + 56px));">
                 <div class="container py-3 py-lg-5">
                     <!-- title -->
                     <div class="row">
                         <div class="col">
-                            <h1 class="text-center mb-3 text-principal fw-bold" v-reveal="'bottom'">Support</h1>
-                            <h3 class="text-center mb-3 text-principal fw-semibold" v-reveal="'bottom'">35th Therapeutic Digestive Endoscopy Course</h3>
+                            <h1 class="text-center mb-3 text-azulescuro fw-bold" v-reveal="'bottom'">SUPORTE</h1>
+                            <p class="text-center mb-3 fs-5 fw-semibold" v-reveal="'bottom'">
+                                Curso Gestão da Carreira do Endoscopista:
+                                <br>
+                                Finanças, Temas Legais e Inovação/Produtividade
+                            </p>
                         </div>
                     </div>
 
@@ -74,11 +78,11 @@ onMounted(() => {
                         <div class="col-lg-9 mx-auto">
                             <form @submit.prevent="handleSubmitSupport">
                                 <div class="container">
-                                    <!-- formulário com duas colunas com treatment, name, email e message -->
                                     <div class="row">
                                         <div class="col">
-                                            <p class="text-principal text-center text-lg-start" v-reveal="'bottom'">
-                                                Fields marked with * are required
+                                            <p class="text-success fw-semibold text-center text-lg-start"
+                                                v-reveal="'bottom'">
+                                                Campos obrigatórios (*)
                                             </p>
                                         </div>
                                     </div>
@@ -88,14 +92,17 @@ onMounted(() => {
                                             <div class="form-group mb-3" v-reveal="'bottom'">
                                                 <label for="supportTreatment"
                                                     class="text-principal fw-semibold fs-5"><sup
-                                                        class="text-required">*</sup> Treatment:</label>
+                                                        class="text-required">*</sup> Tratamento:</label>
                                                 <select name="supportTreatment" id="supportTreatment"
                                                     v-model="supportData.tratamento"
-                                                    class="form-select border-1 border-secondary rounded-0 fs-5"
-                                                    required>
-                                                    <option value="">Select your treatment</option>
-                                                    <option value="Doctor">Doctor</option>
-                                                    <option value="Professor">Professor</option>
+                                                    class="form-select border-2 border-azulescuro fs-5" required>
+                                                    <option value="">Selecione</option>
+                                                    <option value="Dr.">Dr.</option>
+                                                    <option value="Dra.">Dra.</option>
+                                                    <option value="Prof.">Prof.</option>
+                                                    <option value="Profa.">Profa.</option>
+                                                    <option value="Sr.">Sr.</option>
+                                                    <option value="Sra.">Sra.</option>
                                                 </select>
                                             </div>
                                             <!-- name -->
@@ -103,16 +110,16 @@ onMounted(() => {
                                                 <label for="supportName" class="text-principal fw-semibold fs-5"><sup
                                                         class="text-required">*</sup> Name:</label>
                                                 <input type="text" id="supportName" v-model="supportData.nome"
-                                                    class="form-control border-1 border-secondary rounded-0 fs-5"
-                                                    placeholder="Enter your name" required>
+                                                    class="form-control border-2 border-azulescuro fs-5"
+                                                    placeholder="Insira seu nome" required>
                                             </div>
                                             <!-- email -->
                                             <div class="form-group" v-reveal="'bottom'">
                                                 <label for="supportEmail" class="text-principal fw-semibold fs-5"><sup
                                                         class="text-required">*</sup> Email:</label>
                                                 <input type="email" id="supportEmail" v-model="supportData.email"
-                                                    class="form-control border-1 border-secondary rounded-0 fs-5"
-                                                    placeholder="Enter your email" required>
+                                                    class="form-control border-2 border-azulescuro fs-5"
+                                                    placeholder="Insira seu email" required>
                                             </div>
                                         </div>
                                         <div class="col-lg-6">
@@ -122,18 +129,19 @@ onMounted(() => {
                                                         class="text-required">*</sup> Message:</label>
                                                 <textarea name="supportMessage" id="supportMessage"
                                                     v-model="supportData.mensagem"
-                                                    class="form-control border-1 border-secondary rounded-0 fs-5"
-                                                    required style="min-height: 224px;"></textarea>
+                                                    class="form-control border-2 border-azulescuro fs-5" required
+                                                    style="min-height: 230px;"></textarea>
                                             </div>
                                         </div>
                                     </div>
                                     <div class="row">
                                         <div class="col-auto mx-auto d-grid" v-reveal="'bottom'">
-                                            <button type="submit" class="btn btn-default fs-5 rounded-4 px-5"
+                                            <button type="submit" class="px-5 fs-5 btn btn-azulescuro btn-lg rounded-4"
                                                 :disabled="isSendingSupportRequest">
                                                 <font-awesome-icon icon="fa-solid fa-spinner" spin
                                                     v-if="isSendingSupportRequest" />
-                                                {{ isSendingSupportRequest ? 'Submitting... please wait' : 'Submit' }}
+                                                {{ isSendingSupportRequest ? 'Enviando... por favor aguarde' : 'Enviar'
+                                                }}
                                             </button>
                                         </div>
                                     </div>

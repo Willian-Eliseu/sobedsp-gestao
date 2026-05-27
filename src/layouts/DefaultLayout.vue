@@ -15,7 +15,7 @@ import Footer from '@/components/FooterComponent.vue'
 #main_content {
     display: flex;
     flex-direction: column;
-    min-height: calc(100dvh - (299px + 76px));
+    min-height: calc(100dvh - (67px + 56px));
 }
 
 #site_footer {

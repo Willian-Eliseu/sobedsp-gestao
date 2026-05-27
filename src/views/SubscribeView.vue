@@ -9,32 +9,10 @@ import api from '@/services/api'
 const { showAlert } = useAlert()
 const siteStore = useSiteStore()
 const ipAdress = ref('')
-const isBrazilian = ref(false)
 const formularyData = ref({})
 const router = useRouter()
 const isSubmiting = ref(false)
 const emailConfirmed = ref(true)
-
-const isIPAdressBrazilian = async () => {
-    try {
-        const response = await fetch(`https://ipapi.co/${ipAdress.value}/json/`);
-        const data = await response.json();
-        return data.country_code === 'BR';
-    } catch (error) {
-        console.error('Error fetching IP address information:', error);
-        return false;
-    }
-}
-
-const callMessage = async () => {
-    await showAlert({
-        title: 'Atenção',
-        message: 'A transmissão via internet do 35º Curso de Endoscopia Digestiva Terapêutica é liberada apenas para outros países. Você será redirecionado para o site oficial do Gastrão.',
-        type: 'warning'
-    })
-    //descomentar depois
-    window.location.href = 'https://gastrao.org.br'
-}
 
 const getIpAdress = async () => {
     try {
@@ -42,18 +20,6 @@ const getIpAdress = async () => {
         const data = await response.json();
         ipAdress.value = data.ip;
         formularyData.value.dataIp = ipAdress.value
-
-        if (ipAdress.value) {
-            isIPAdressBrazilian().then(isIPBrazilian => {
-                if (isIPBrazilian) {
-                    isBrazilian.value = true
-                    console.log('The user is accessing from Brazil.');
-                    callMessage()
-                } else {
-                    console.log('The user is not accessing from Brazil.');
-                }
-            });
-        }
     } catch (error) {
         console.error('Error fetching IP address:', error);
     }
@@ -62,8 +28,8 @@ const getIpAdress = async () => {
 const handleSubmit = async () => {
     if (formularyData.value.dataEmail != formularyData.value.confirm_email) {
         showAlert({
-            title: 'Attention',
-            message: 'The emails must be the same',
+            title: 'Atenção',
+            message: 'Os emails precisam ser iguais',
             type: 'warning'
         })
         return
@@ -72,7 +38,7 @@ const handleSubmit = async () => {
     isSubmiting.value = true
     const payload = formularyData.value
     payload.dataEvento = siteStore.eventId
-    payload.dataPagina = 'Gastrão 2026';
+    payload.dataPagina = 'Sobed-SP Gestão';
     payload.dataEnable = 1;
     payload.dataCategory = 1164;
 
@@ -133,14 +99,17 @@ onMounted(() => {
 <template>
     <Layout>
         <main>
-            <section class="bg-default" style="min-height: calc(100dvh - (299px + 76px));">
+            <section class="bg-default" style="min-height: calc(100dvh - (67px + 56px));">
                 <div class="container py-3 py-lg-5">
                     <!-- title -->
                     <div class="row">
                         <div class="col">
-                            <h1 class="text-center mb-3 text-principal fw-bold" v-reveal="'bottom'">Subscribe</h1>
-                            <h3 class="text-center mb-3 text-principal fw-semibold" v-reveal="'bottom'">35th Therapeutic
-                                Digestive Endoscopy Course</h3>
+                            <h1 class="text-center mb-3 text-azulescuro fw-bold" v-reveal="'bottom'">CADASTRO</h1>
+                            <p class="text-center mb-3 fs-5 fw-semibold" v-reveal="'bottom'">
+                                Curso Gestão da Carreira do Endoscopista:
+                                <br>
+                                Finanças, Temas Legais e Inovação/Produtividade
+                            </p>
                         </div>
                     </div>
 

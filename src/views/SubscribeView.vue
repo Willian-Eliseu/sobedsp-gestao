@@ -13,6 +13,14 @@ const formularyData = ref({})
 const router = useRouter()
 const isSubmiting = ref(false)
 const emailConfirmed = ref(true)
+const controleCadastroPresencial = ref(true);
+const quantidadePresencial = ref(0);
+
+const estadosBrasileiros = [
+    "AC", "AL", "AM", "AP", "BA", "CE", "DF", "ES", "GO",
+    "MA", "MG", "MS", "MT", "PA", "PB", "PE", "PI", "PR",
+    "RJ", "RN", "RO", "RR", "RS", "SC", "SE", "SP", "TO"
+];
 
 const getIpAdress = async () => {
     try {
@@ -40,10 +48,9 @@ const handleSubmit = async () => {
     payload.dataEvento = siteStore.eventId
     payload.dataPagina = 'Sobed-SP Gestão';
     payload.dataEnable = 1;
-    payload.dataCategory = 1164;
 
     try {
-        const response = await api.post('/subscribe/index.php', payload)
+        const response = await api.post('/subscribe/', payload)
         const data = response.data
 
         if (data.estado != 1) {
@@ -60,13 +67,13 @@ const handleSubmit = async () => {
         });
 
         showAlert({
-            title: 'Success',
-            message: 'Registration successful! Soon you will receive a confirmation email.',
+            title: 'Sucesso',
+            message: 'Sua inscrição foi realizada com sucesso! Você receberá um email de confirmação em breve!',
             type: 'success'
         })
 
         router.push({
-            name: 'content'
+            name: 'conteudo'
         })
     } catch (error) {
         showAlert({
@@ -87,10 +94,44 @@ const emailConfirmation = () => {
     }
 }
 
+const cpfFormat = (evt) => {
+    const value = evt.target.value
+    const cpfPattern = value
+        .replace(/\D/g, '')
+        .replace(/(\d{3})(\d)/, '$1.$2')
+        .replace(/(\d{3})(\d)/, '$1.$2')
+        .replace(/(\d{3})(\d)/, '$1-$2')
+        .replace(/(-\d{2})\d+?$/, '$1')
+
+    formularyData.dataCpf = cpfPattern
+}
+
+const getTotalPresentSubscribes = async () => {
+    try {
+        const response = await api.get(`/cadastro-por-categoria/?categoria=1166&event=${siteStore.eventId}`);
+        const data = response.data;
+        if (data.code != 1) {
+            throw new Error('Não foi possível obter os dados');
+        }
+
+        quantidadePresencial.value = 100 - parseInt(data.quantidade);
+
+        if (data.quantidade >= 100) {
+            controleCadastroPresencial.value = false;
+        }
+    } catch (error) {
+        console.log(error.message);
+    }
+}
+
 onMounted(() => {
     getIpAdress()
+    getTotalPresentSubscribes()
     formularyData.value = {
         dataContatoTbr: false,
+        dataTreatment: '',
+        dataCategory: '',
+        dataCouncilState: '',
         dataTreatment: '',
     }
 })
@@ -110,6 +151,9 @@ onMounted(() => {
                                 <br>
                                 Finanças, Temas Legais e Inovação/Produtividade
                             </p>
+                            <p class="text-center" v-reveal="'bottom'" v-if="controleCadastroPresencial">
+                                Vagas presenciais disponíveis: {{ quantidadePresencial }}
+                            </p>
                         </div>
                     </div>
 
@@ -118,91 +162,157 @@ onMounted(() => {
                         <div class="col-lg-9 mx-auto">
                             <form @submit.prevent="handleSubmit">
                                 <div class="container">
-                                    <div class="row mb-lg-3">
-                                        <div class="col-md-3 mb-3 mb-md-0" v-reveal="'bottom'">
+                                    <div class="row">
+                                        <div class="col">
+                                            <p class="text-success fw-semibold text-center text-lg-start"
+                                                v-reveal="'bottom'">
+                                                Campos obrigatórios (*)
+                                            </p>
+                                        </div>
+                                    </div>
+                                    <div class="row">
+                                        <div class="col-md-3 mb-3" v-reveal="'bottom'">
                                             <div class="form-group">
-                                                <label for="treatment" class="text-principal fw-semibold fs-5"><sup
-                                                        class="text-required">*</sup>Treatment</label>
-                                                <select name="treatment" id="treatment"
-                                                    v-model="formularyData.dataTreatment"
-                                                    class="form-select border-1 border-secondary rounded-0 fs-5"
-                                                    required>
-                                                    <option value="" disabled>Select</option>
-                                                    <option value="Doctor">Doctor</option>
-                                                    <option value="Professor">Professor</option>
+                                                <!-- categoria -->
+                                                <label for="categoria" class="text-principal fw-semibold fs-5"><sup
+                                                        class="text-success">*</sup> Categoria:</label>
+                                                <select name="categoria" id="categoria"
+                                                    v-model="formularyData.dataCategory"
+                                                    class="form-select border-2 border-azulescuro fs-5" required>
+                                                    <option value="">Selecione</option>
+                                                    <option value="1165">Online</option>
+                                                    <option v-if="controleCadastroPresencial" value="1166">Presencial
+                                                    </option>
                                                 </select>
                                             </div>
                                         </div>
-                                        <div class="col-md-9 mb-3 mb-md-0" v-reveal="'bottom'">
+                                        <div class="col-md-3 mb-3" v-reveal="'bottom'">
                                             <div class="form-group">
-                                                <label for="name" class="text-principal fw-semibold fs-5"><sup
-                                                        class="text-required">*</sup>Full Name</label>
-                                                <input type="text" id="name" v-model="formularyData.dataName"
-                                                    class="form-control border-1 border-secondary rounded-0 fs-5"
-                                                    placeholder="Enter your name" required>
+                                                <!-- tratamento -->
+                                                <label for="tratamento" class="text-principal fw-semibold fs-5"><sup
+                                                        class="text-success">*</sup> Tratamento:</label>
+                                                <select name="tratamento" id="tratamento"
+                                                    v-model="formularyData.dataTreatment"
+                                                    class="form-select border-2 border-azulescuro fs-5" required>
+                                                    <option value="">Selecione</option>
+                                                    <option value="Dr.">Dr.</option>
+                                                    <option value="Dra.">Dra.</option>
+                                                    <option value="Prof.">Prof.</option>
+                                                    <option value="Profa.">Profa.</option>
+                                                    <option value="Sr.">Sr.</option>
+                                                    <option value="Sra.">Sra.</option>
+                                                </select>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-3 mb-3" v-reveal="'bottom'">
+                                            <div class="form-group">
+                                                <!-- celular -->
+                                                <label for="celular" class="text-principal fw-semibold fs-5"><sup
+                                                        class="text-success">*</sup> Celular:</label>
+                                                <input type="text" id="celular" placeholder="(99) 99999-9999"
+                                                    class="form-control border-2 border-azulescuro fs-5"
+                                                    v-model="formularyData.dataCellphone" required>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-3 mb-3" v-reveal="'bottom'">
+                                            <div class="form-group">
+                                                <!-- cpf -->
+                                                <label for="cpf" class="text-principal fw-semibold fs-5"><sup
+                                                        class="text-success">*</sup> CPF:</label>
+                                                <input type="text" id="cpf" placeholder="999.999.999-99"
+                                                    class="form-control border-2 border-azulescuro fs-5"
+                                                    v-model="formularyData.dataCpf" @input="cpfFormat" required>
                                             </div>
                                         </div>
                                     </div>
-                                    <div class="row mb-lg-3">
-                                        <div class="col-md-6 mb-3 mb-md-0" v-reveal="'bottom'">
+                                    <div class="row">
+                                        <div class="col-md-6 mb-3" v-reveal="'bottom'">
                                             <div class="form-group">
-                                                <!-- cellphone -->
-                                                <label for="cellphone" class="text-principal fw-semibold fs-5"><sup
-                                                        class="text-required">*</sup>Cellphone</label>
-                                                <input type="text" id="cellphone" v-model="formularyData.dataCellphone"
-                                                    class="form-control border-1 border-secondary rounded-0 fs-5"
-                                                    placeholder="Enter your cellphone" required>
+                                                <label for="subscribeName" class="text-principal fw-semibold fs-5"><sup
+                                                        class="text-success">*</sup> Nome Completo:</label>
+                                                <input type="text" id="subscribeName" v-model="formularyData.dataName"
+                                                    class="form-control border-2 border-azulescuro fs-5"
+                                                    placeholder="Insira seu nome" required>
                                             </div>
                                         </div>
-                                        <div class="col-md-6 mb-3 mb-md-0" v-reveal="'bottom'">
+                                        <div class="col-md-4 mb-3" v-reveal="'bottom'">
                                             <div class="form-group">
-                                                <!-- country -->
-                                                <label for="country" class="text-principal fw-semibold fs-5"><sup
-                                                        class="text-required">*</sup>Country</label>
-                                                <input type="text" id="country" v-model="formularyData.dataCountry"
-                                                    class="form-control border-1 border-secondary rounded-0 fs-5"
-                                                    placeholder="Enter your country" required>
+                                                <label for="crm" class="text-principal fw-semibold fs-5">CRM:</label>
+                                                <input type="text" id="crm" v-model="formularyData.dataCouncilNumber"
+                                                    class="form-control border-2 border-azulescuro fs-5">
+                                            </div>
+                                        </div>
+                                        <div class="col-md-2 mb-3" v-reveal="'bottom'">
+                                            <div class="form-group">
+                                                <label for="crmUF"
+                                                    class="text-principal fw-semibold fs-5">CRM-UF:</label>
+                                                <select id="crmUF" class="form-select border-2 border-azulescuro fs-5"
+                                                    v-model="formularyData.dataCouncilState">
+                                                    <option value="">Selecione</option>
+                                                    <option v-for="estado in estadosBrasileiros" :key="estado"
+                                                        :value="estado">{{ estado }}</option>
+                                                </select>
                                             </div>
                                         </div>
                                     </div>
-                                    <div class="row mb-lg-3">
-                                        <div class="col-md-6 mb-3 mb-md-0" v-reveal="'bottom'">
+                                    <div class="row">
+                                        <div class="col-md-6 mb-3" v-reveal="'bottom'">
                                             <div class="form-group">
                                                 <!-- email -->
                                                 <label for="email" class="text-principal fw-semibold fs-5"><sup
-                                                        class="text-required">*</sup>Email</label>
+                                                        class="text-success">*</sup> Email:</label>
                                                 <input type="email" id="email" v-model="formularyData.dataEmail"
-                                                    class="form-control border-1 border-secondary rounded-0 fs-5"
-                                                    placeholder="Enter your email" required>
+                                                    class="form-control border-2 border-azulescuro fs-5"
+                                                    placeholder="Insira seu email" required>
                                             </div>
                                         </div>
-                                        <div class="col-md-6 mb-3 mb-md-0" v-reveal="'bottom'">
+                                        <div class="col-md-6 mb-3" v-reveal="'bottom'">
                                             <div class="form-group">
                                                 <!-- email confirmation -->
                                                 <label for="email_confirmation"
                                                     class="text-principal fw-semibold fs-5"><sup
-                                                        class="text-required">*</sup>Confirm Email</label>
+                                                        class="text-success">*</sup> Confirme seu email:</label>
                                                 <input type="email" id="email_confirmation"
                                                     v-model="formularyData.confirm_email"
-                                                    :class="['form-control border-1 border-secondary rounded-0 fs-5', emailConfirmed ? 'border-secondary' : 'border-danger']"
-                                                    placeholder="Confirm your email" @input="emailConfirmation"
+                                                    :class="['form-control border-2 fs-5', emailConfirmed ? 'border-azulescuro' : 'border-danger']"
+                                                    placeholder="Confirme seu email" @input="emailConfirmation"
                                                     required>
                                             </div>
                                         </div>
                                     </div>
-                                    <div class="row mb-lg-3">
+                                    <div class="row">
+                                        <div class="col-md-6 mb-3" v-reveal="'bottom'">
+                                            <div class="form-group">
+                                                <!-- profissão -->
+                                                <label for="profissao" class="text-principal fw-semibold fs-5"><sup
+                                                        class="text-success">*</sup> Profissão:</label>
+                                                <input type="text" id="profissao" v-model="formularyData.dataOccupation"
+                                                    class="form-control border-2 border-azulescuro fs-5" required>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-6 mb-3" v-reveal="'bottom'">
+                                            <div class="form-group">
+                                                <!-- instituição -->
+                                                <label for="instituicao" class="text-principal fw-semibold fs-5"><sup
+                                                        class="text-success">*</sup> Instituição:</label>
+                                                <input type="text" id="instituicao"
+                                                    v-model="formularyData.dataInstitution"
+                                                    class="form-control border-2 border-azulescuro fs-5" required>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="row">
                                         <div class="col" v-reveal="'bottom'">
                                             <div class="form-check">
-                                                <input
-                                                    class="form-check-input border-1 border-secondary border rounded-0"
+                                                <input class="form-check-input border-2 border-azulescuro rounded fs-5"
                                                     type="checkbox" id="contactConsent"
-                                                    v-model="formularyData.contactConsent">
+                                                    v-model="formularyData.dataContatoTbr">
                                                 <label class="form-check-label fs-5 text-principal"
                                                     for="contactConsent">
-                                                    I agree to receive event information as outlined in <a
+                                                    Aceito receber informações de eventos conforme apresentado na <a
                                                         href="https://privacidade.tbr.com.br/" target="_blank"
-                                                        class="fw-semibold text-decoration-none text-required">TBR's
-                                                        privacy policy</a>.
+                                                        class="fw-semibold text-decoration-none text-success">política
+                                                        de privacidade da TBR</a>.
                                                 </label>
                                             </div>
                                         </div>
@@ -210,19 +320,19 @@ onMounted(() => {
                                     <div class="row">
                                         <div class="col">
                                             <p class="fs-5 mb-2 text-principal" v-reveal="'bottom'">
-                                                By subscribing you confirm, the veracity of the information provided.
+                                                Ao se cadastrar você confirma a veracidade dos dados informados.
                                             </p>
                                             <p class="fs-5 text-principal" v-reveal="'bottom'">
-                                                A confirmation email will be sent to you with further instructions.
+                                                Um email de confirmação será enviado após a realização da sua inscrição.
                                             </p>
                                         </div>
                                     </div>
                                     <div class="row">
-                                        <div class="col-md-6 col-lg-4 mx-auto d-grid" v-reveal="'bottom'">
-                                            <button type="submit" class="btn btn-default fs-5 rounded-4 px-5"
+                                        <div class="col-auto mx-auto d-grid" v-reveal="'bottom'">
+                                            <button type="submit" class="btn btn-azulescuro fs-5 rounded-4 px-5"
                                                 :disabled="isSubmiting">
                                                 <font-awesome-icon icon="fa-solid fa-spinner" spin v-if="isSubmiting" />
-                                                {{ isSubmiting ? 'Submitting... please wait' : 'Subscribe' }}
+                                                {{ isSubmiting ? 'Enviando... aguarde' : 'Fazer a minha inscrição' }}
                                             </button>
                                         </div>
                                     </div>

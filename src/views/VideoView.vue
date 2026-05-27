@@ -53,7 +53,7 @@ function atualizaUrl(msg) {
 
 <template>
     <Layout>
-        <main>
+        <main class="bg-default" style="min-height: calc(100dvh - (67px + 56px));">
             <section class="container py-5">
                 <article class="row">
                     <div class="col-lg-9">

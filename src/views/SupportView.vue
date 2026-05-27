@@ -34,8 +34,8 @@ const handleSubmitSupport = async () => {
         }
 
         showAlert({
-            title: 'Success',
-            message: 'The message was sent successfully.',
+            title: 'Sucesso',
+            message: data.message,
             type: 'success'
         })
 

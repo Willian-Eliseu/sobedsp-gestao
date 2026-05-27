@@ -22,8 +22,8 @@ const handleLogin = async () => {
         const response = await api.get(`/login/?evento=${siteStore.eventId}&email=${formLogin.email}`)
         const data = response.data
 
-        if (data.code == 0) {
-            throw new Error(data.message)
+        if (data.estado != 1) {
+            throw new Error('Não foi possível verificar seu email. Por favor entre em contato com o suporte.')
         }
 
         let userData = data.dados
@@ -37,13 +37,13 @@ const handleLogin = async () => {
         })
 
         showAlert({
-            title: 'Success',
-            message: 'Welcome back!',
+            title: 'Sucesso',
+            message: data.message,
             type: 'success'
         })
 
         router.push({
-            name: 'content'
+            name: 'conteudo'
         })
 
     } catch (error) {
@@ -67,7 +67,7 @@ const handleLogin = async () => {
                     <!-- title -->
                     <div class="row">
                         <div class="col">
-                            <h1 class="text-center mb-3 text-azulescuro fw-bold" v-reveal="'bottom'">SUPORTE</h1>
+                            <h1 class="text-center mb-3 text-azulescuro fw-bold" v-reveal="'bottom'">LOGIN</h1>
                             <p class="text-center mb-3 fs-5 fw-semibold" v-reveal="'bottom'">
                                 Curso Gestão da Carreira do Endoscopista:
                                 <br>
@@ -78,10 +78,10 @@ const handleLogin = async () => {
                     <!-- form -->
                     <div class="row">
                         <div class="col-lg-6 mx-auto pt-3">
-                            <p class="text-center mb-0">
+                            <p class="text-center mb-0" v-reveal="'bottom'">
                                 Coloque o seu email cadastrado para acessar o conteúdo.
                             </p>
-                            <p class="text-center">
+                            <p class="text-center" v-reveal="'bottom'">
                                 Ainda não se cadastrou? Faça seu cadastro clicando <RouterLink
                                     class="text-success fw-semibold text-decoration-none" to="/cadastro">aqui
                                 </RouterLink>.
@@ -114,7 +114,7 @@ const handleLogin = async () => {
                                                 <font-awesome-icon icon="fa-solid fa-spinner" spin
                                                     v-if="isSendingLoginRequest" />
                                                 {{ isSendingLoginRequest ? 'Verificando... por favor aquarde' :
-                                                'Acessar' }}
+                                                    'Acessar' }}
                                             </button>
                                         </div>
                                     </div>

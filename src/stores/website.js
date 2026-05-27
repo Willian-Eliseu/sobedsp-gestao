@@ -9,8 +9,8 @@ export const useSiteStore = defineStore('siteStore', {
     lastname: sessionData.lastname ?? '',
     email: sessionData.email ?? '',
     userId: sessionData.id ?? 0,
-    tbreadId: 1039, //alterar depois
-    eventId: 398, //alterar depois
+    tbreadId: 1041,
+    eventId: 399,
   }),
   actions: {
     login(userData) {

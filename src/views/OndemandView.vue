@@ -104,20 +104,24 @@ const verifyLogin = async () => {
 
 <template>
   <Layout>
-    <main>
+    <main class="bg-default" style="min-height: calc(100dvh - (67px + 56px));">
       <!-- título e descrição -->
-      <section class="container py-5">
-        <h2 class="text-center fw-bold text-green">
-          35th Therapeutic Digestive Endoscopy Course
-        </h2>
-        <p class="text-center fs-5">
-          Course broadcasted live on Gastrão 2026
-        </p>
+      <section class="container pt-5">
+        <div class="row">
+          <div class="col">
+            <!-- <h1 class="text-center mb-3 text-azulescuro fw-bold" v-reveal="'bottom'">SOBED-SP</h1> -->
+            <p class="text-center fs-3 fw-bold text-azulescuro" v-reveal="'bottom'">
+              Curso Gestão da Carreira do Endoscopista:
+              <br>
+              Finanças, Temas Legais e Inovação/Produtividade
+            </p>
+          </div>
+        </div>
       </section>
 
       <!-- ondemand -->
       <section class="container pb-5">
-        <div class="p-3 border-secondary border rounded-4">
+        <div class="p-3 border-secondary border rounded-4 bg-light">
           <article class="row justify-content-between">
             <div class="col-6 col-md-4 col-lg-3">
               <input type="text" class="form-control fs-5 rounded-3 border-secondary" placeholder="Search"
